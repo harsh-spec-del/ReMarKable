@@ -1,0 +1,235 @@
+import { Request, Response, NextFunction } from 'express';
+import { prisma } from '../config/database';
+import { sendSuccess, sendPaginated } from '../utils/response';
+import { parsePagination, asString } from '../utils/helpers';
+import { NotFoundError, ValidationError } from '../utils/errors';
+
+export class AdminController {
+  listUsers = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { page, limit, skip } = parsePagination(req.query);
+      const { role, search } = req.query;
+
+      const where: any = {};
+      if (role) where.role = role;
+      if (search) {
+        where.OR = [
+          { name: { contains: search as string, mode: 'insensitive' } },
+          { email: { contains: search as string, mode: 'insensitive' } },
+        ];
+      }
+
+      const [users, total] = await Promise.all([
+        prisma.user.findMany({
+          where,
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            isActive: true,
+            createdAt: true,
+            studentProfile: { select: { registerNumber: true, department: { select: { name: true } } } },
+            teacherProfile: {
+              select: {
+                id: true,
+                employeeId: true,
+                department: { select: { name: true } },
+                _count: { select: { students: true } },
+              },
+            },
+            adminProfile: { select: { employeeId: true } },
+          },
+        }),
+        prisma.user.count({ where }),
+      ]);
+
+      sendPaginated(res, users, total, page, limit);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateUser = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, email, role, isActive } = req.body;
+
+      const existing = await prisma.user.findUnique({ where: { id: req.params.id as string } });
+      if (!existing) throw new NotFoundError('User');
+
+      if (email && !/^[^\s@]+@rmkec\.ac\.in$/i.test(email)) {
+        throw new ValidationError('Only @rmkec.ac.in email addresses are allowed');
+      }
+
+      const user = await prisma.user.update({
+        where: { id: req.params.id as string },
+        data: { name, email, role, isActive },
+        select: { id: true, name: true, email: true, role: true, isActive: true },
+      });
+
+      sendSuccess(res, { user });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteUser = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const existing = await prisma.user.findUnique({ where: { id: req.params.id as string } });
+      if (!existing) throw new NotFoundError('User');
+
+      await prisma.user.update({
+        where: { id: req.params.id as string },
+        data: { isActive: false },
+      });
+
+      sendSuccess(res, { message: 'User deactivated' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  assignStudents = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const teacherId = req.params.id as string;
+      const studentIds = Array.isArray(req.body.studentIds) ? req.body.studentIds : [];
+
+      const teacher = await prisma.user.findUnique({
+        where: { id: teacherId },
+        include: { teacherProfile: { select: { id: true } } },
+      });
+
+      if (!teacher || !teacher.teacherProfile) throw new NotFoundError('Teacher');
+      const teacherProfileId = teacher.teacherProfile.id;
+
+      if (studentIds.length > 0) {
+        const count = await prisma.studentProfile.count({
+          where: { id: { in: studentIds } },
+        });
+        if (count !== studentIds.length) {
+          throw new ValidationError('One or more students do not exist');
+        }
+      }
+
+      await prisma.$transaction([
+        prisma.studentProfile.updateMany({
+          where: { assignedTeacherId: teacherProfileId },
+          data: { assignedTeacherId: null },
+        }),
+        ...studentIds.map((id: string) =>
+          prisma.studentProfile.update({
+            where: { id },
+            data: { assignedTeacherId: teacherProfileId },
+          })
+        ),
+      ]);
+
+      sendSuccess(res, { assigned: studentIds.length });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listDepartments = async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const departments = await prisma.department.findMany({
+        orderBy: { name: 'asc' },
+        include: { _count: { select: { students: true, teachers: true } } },
+      });
+
+      sendSuccess(res, { departments });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createDepartment = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, shortName, code } = req.body;
+
+      if (!name || !shortName || !code) {
+        throw new ValidationError('Name, shortName, and code are required');
+      }
+
+      const dept = await prisma.department.create({
+        data: { name, shortName, code },
+      });
+
+      sendSuccess(res, { department: dept }, 201);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateDepartment = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, shortName, code } = req.body;
+
+      const existing = await prisma.department.findUnique({ where: { id: req.params.id as string } });
+      if (!existing) throw new NotFoundError('Department');
+
+      const dept = await prisma.department.update({
+        where: { id: req.params.id as string },
+        data: { name, shortName, code },
+      });
+
+      sendSuccess(res, { department: dept });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteDepartment = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const existing = await prisma.department.findUnique({ where: { id: req.params.id as string } });
+      if (!existing) throw new NotFoundError('Department');
+
+      const studentCount = await prisma.studentProfile.count({ where: { departmentId: req.params.id as string } });
+      if (studentCount > 0) {
+        throw new ValidationError('Cannot delete department with active students');
+      }
+
+      await prisma.department.delete({ where: { id: req.params.id as string } });
+      sendSuccess(res, { message: 'Department deleted' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getPointConfig = async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const configs = await prisma.pointConfig.findMany({
+        orderBy: [{ category: 'asc' }, { subCategory: 'asc' }],
+      });
+
+      sendSuccess(res, { configs });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updatePointConfig = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { points, description } = req.body;
+
+      const existing = await prisma.pointConfig.findUnique({ where: { id: req.params.id as string } });
+      if (!existing) throw new NotFoundError('Point config');
+
+      if (typeof points !== 'number' || points < 0) {
+        throw new ValidationError('Points must be a positive number');
+      }
+
+      const config = await prisma.pointConfig.update({
+        where: { id: req.params.id as string },
+        data: { points, description },
+      });
+
+      sendSuccess(res, { config });
+    } catch (error) {
+      next(error);
+    }
+  };
+}

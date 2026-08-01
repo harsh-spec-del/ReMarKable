@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { AdminController } from '../controllers/adminController';
+import { authenticate, authorize } from '../middleware/auth';
+
+const router = Router();
+const controller = new AdminController();
+
+router.use(authenticate, authorize('ADMIN'));
+
+router.get('/users', controller.listUsers);
+router.put('/users/:id', controller.updateUser);
+router.delete('/users/:id', controller.deleteUser);
+router.put('/teachers/:id/students', controller.assignStudents);
+
+router.get('/departments', controller.listDepartments);
+router.post('/departments', controller.createDepartment);
+router.put('/departments/:id', controller.updateDepartment);
+router.delete('/departments/:id', controller.deleteDepartment);
+
+router.get('/points', controller.getPointConfig);
+router.put('/points/:id', controller.updatePointConfig);
+
+export default router;

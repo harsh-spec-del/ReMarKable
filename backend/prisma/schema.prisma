@@ -1,0 +1,285 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum AchievementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AchievementType {
+  ACADEMIC
+  SPORTS
+}
+
+enum NotificationType {
+  ACHIEVEMENT_APPROVED
+  ACHIEVEMENT_REJECTED
+  ACHIEVEMENT_PENDING
+  TEACHER_REMARKS
+  NEW_RANK
+  BADGE_EARNED
+  CGPA_UPDATED
+}
+
+enum Year {
+  FIRST
+  SECOND
+  THIRD
+  FOURTH
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(200)
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  role      UserRole @default(STUDENT)
+  phone     String?  @db.VarChar(20)
+  photo     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  studentProfile       StudentProfile?
+  teacherProfile       TeacherProfile?
+  adminProfile         AdminProfile?
+  verifiedAchievements Achievement[]    @relation("VerifiedAchievements")
+  notifications        Notification[]
+  cgpaEntries          CGPAEntry[]
+  cgpaUploads          CGPAUpload[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id             String  @id @default(cuid())
+  userId         String  @unique @map("user_id")
+  registerNumber String  @unique @db.VarChar(50) @map("register_number")
+  departmentId   String  @map("department_id")
+  assignedTeacherId String? @map("assigned_teacher_id")
+  year           Year
+  section        String? @db.VarChar(10)
+  cgpa           Decimal @default(0) @db.Decimal(4, 2)
+  overallPoints  Int     @default(0) @map("overall_points")
+  academicPoints Int     @default(0) @map("academic_points")
+  sportsPoints   Int     @default(0) @map("sports_points")
+  rank           Int?
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department     Department      @relation(fields: [departmentId], references: [id])
+  assignedTeacher TeacherProfile? @relation("TeacherStudents", fields: [assignedTeacherId], references: [id], onDelete: SetNull)
+  achievements Achievement[]
+  cgpaEntries  CGPAEntry[]
+  studentBadges StudentBadge[]
+
+  @@index([departmentId])
+  @@index([year])
+  @@index([departmentId, year])
+  @@index([overallPoints])
+  @@index([academicPoints])
+  @@index([sportsPoints])
+  @@index([assignedTeacherId])
+  @@map("student_profiles")
+}
+
+model TeacherProfile {
+  id           String @id @default(cuid())
+  userId       String @unique @map("user_id")
+  departmentId String @map("department_id")
+  employeeId   String @unique @db.VarChar(50) @map("employee_id")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id])
+  students   StudentProfile[] @relation("TeacherStudents")
+
+  @@index([departmentId])
+  @@map("teacher_profiles")
+}
+
+model AdminProfile {
+  id         String @id @default(cuid())
+  userId     String @unique @map("user_id")
+  employeeId String @unique @db.VarChar(50) @map("employee_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_profiles")
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String   @unique @db.VarChar(200)
+  shortName String   @unique @db.VarChar(20) @map("short_name")
+  code      String   @unique @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  students StudentProfile[]
+  teachers TeacherProfile[]
+
+  @@map("departments")
+}
+
+model AchievementCategory {
+  id        String          @id @default(cuid())
+  name      String          @db.VarChar(200)
+  type      AchievementType
+  parentId  String?         @map("parent_id")
+  points    Int             @default(0)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  parent       AchievementCategory? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children     AchievementCategory[] @relation("CategoryHierarchy")
+  achievements Achievement[]
+
+  @@index([parentId])
+  @@index([type])
+  @@map("achievement_categories")
+}
+
+model Achievement {
+  id              String            @id @default(cuid())
+  studentId       String            @map("student_id")
+  categoryId      String            @map("category_id")
+  title           String            @db.VarChar(300)
+  description     String?           @db.Text
+  organization    String            @db.VarChar(300)
+  achievementDate DateTime          @map("achievement_date")
+  status          AchievementStatus @default(PENDING)
+  points          Int               @default(0)
+  teacherRemarks  String?           @db.Text @map("teacher_remarks")
+  verifiedById    String?           @map("verified_by_id")
+  verifiedAt      DateTime?         @map("verified_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  student    StudentProfile      @relation(fields: [studentId], references: [id])
+  category   AchievementCategory @relation(fields: [categoryId], references: [id])
+  verifiedBy User?               @relation("VerifiedAchievements", fields: [verifiedById], references: [id])
+  files      AchievementFile[]
+
+  @@index([studentId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([studentId, status])
+  @@index([categoryId, status])
+  @@map("achievements")
+}
+
+model AchievementFile {
+  id            String   @id @default(cuid())
+  achievementId String   @map("achievement_id")
+  fileName      String   @db.VarChar(500) @map("file_name")
+  fileType      String   @db.VarChar(100) @map("file_type")
+  fileSize      Int      @map("file_size")
+  filePath      String   @db.VarChar(1000) @map("file_path")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@index([achievementId])
+  @@map("achievement_files")
+}
+
+model PointConfig {
+  id              String   @id @default(cuid())
+  category        String   @db.VarChar(100)
+  subCategory     String   @db.VarChar(100) @map("sub_category")
+  achievementType String   @db.VarChar(100) @map("achievement_type")
+  points          Int
+  description     String?  @db.Text
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([category, subCategory, achievementType])
+  @@map("point_configs")
+}
+
+model CGPAEntry {
+  id           String   @id @default(cuid())
+  studentId    String   @map("student_id")
+  cgpa         Decimal  @db.Decimal(4, 2)
+  semester     Int
+  academicYear String   @db.VarChar(20) @map("academic_year")
+  uploadedById String   @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  student    StudentProfile @relation(fields: [studentId], references: [id])
+  uploadedBy User           @relation(fields: [uploadedById], references: [id])
+
+  @@index([studentId])
+  @@unique([studentId, semester])
+  @@map("cgpa_entries")
+}
+
+model CGPAUpload {
+  id           String   @id @default(cuid())
+  uploadedById String   @map("uploaded_by_id")
+  fileName     String   @db.VarChar(500) @map("file_name")
+  totalRows    Int      @map("total_rows")
+  successCount Int      @map("success_count")
+  failureCount Int      @map("failure_count")
+  report       Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
+
+  @@index([uploadedById])
+  @@map("cgpa_uploads")
+}
+
+model Badge {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(200)
+  description String?  @db.Text
+  icon        String   @db.VarChar(100)
+  category    String   @db.VarChar(100)
+  criteria    Json
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  studentBadges StudentBadge[]
+
+  @@map("badges")
+}
+
+model StudentBadge {
+  studentId String   @map("student_id")
+  badgeId   String   @map("badge_id")
+  awardedAt DateTime @default(now()) @map("awarded_at")
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  badge   Badge          @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, badgeId])
+  @@index([studentId])
+  @@index([badgeId])
+  @@map("student_badges")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  title     String           @db.VarChar(300)
+  message   String?          @db.Text
+  type      NotificationType
+  link      String?          @db.VarChar(500)
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@map("notifications")
+}
