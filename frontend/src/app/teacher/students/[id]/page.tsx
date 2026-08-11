@@ -41,7 +41,20 @@ export default function TeacherStudentDetailPage() {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-16 space-y-4">
+        <p className="text-gray-500 dark:text-gray-400">Student not found.</p>
+        <button
+          onClick={() => router.push('/teacher/students')}
+          className="inline-flex items-center gap-2 text-sm text-blue-500 hover:text-blue-600 font-medium"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to students
+        </button>
+      </div>
+    );
+  }
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">

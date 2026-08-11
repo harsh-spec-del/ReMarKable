@@ -174,7 +174,7 @@ class ApiClient {
       body: { studentIds },
     });
 
-  getDepartments = () => this.request('/admin/departments');
+  getDepartments = () => this.request('/departments');
 
   createDepartment = (data: any) =>
     this.request('/admin/departments', { method: 'POST', body: data });

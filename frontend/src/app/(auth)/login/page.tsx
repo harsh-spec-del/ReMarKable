@@ -37,8 +37,16 @@ export default function LoginPage() {
     try {
       await login(email, password);
       toast.success('Welcome back!');
+      const actual = useAuthStore.getState().user?.role;
+      if (actual && actual !== role) {
+        toast(`Signed in as ${actual.charAt(0) + actual.slice(1).toLowerCase()}. Redirecting to your dashboard.`);
+      }
       const redirect =
-        role === 'STUDENT' ? '/student/dashboard' : role === 'TEACHER' ? '/teacher/dashboard' : '/admin/dashboard';
+        actual === 'ADMIN'
+          ? '/admin/dashboard'
+          : actual === 'TEACHER'
+            ? '/teacher/dashboard'
+            : '/student/dashboard';
       router.push(redirect);
     } catch (error: any) {
       toast.error(error.message || 'Login failed');
@@ -126,19 +134,15 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-8">
             Don&apos;t have an account?{' '}
-            <Link href="/register" className="text-blue-400 dark:text-blue-400 font-medium hover:underline">
+            <Link
+              href="/register"
+              onClick={() => sessionStorage.setItem('rk_register_role', role)}
+              className="text-blue-400 dark:text-blue-400 font-medium hover:underline"
+            >
               Create one
             </Link>
           </p>
 
-          <div className="mt-6 p-4 rounded-xl bg-gray-100 dark:bg-gray-800/50">
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Demo Accounts:</p>
-            <div className="space-y-1 text-xs text-gray-400 dark:text-gray-500">
-              <p>Admin: admin@rmkec.ac.in / password123</p>
-              <p>Student: test.student@rmkec.ac.in / password123</p>
-              <p>Teacher: test.teacher@rmkec.ac.in / password123</p>
-            </div>
-          </div>
         </motion.div>
       </div>
     </div>

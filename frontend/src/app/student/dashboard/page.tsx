@@ -157,9 +157,12 @@ export default function StudentDashboard() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center justify-between px-6 py-3.5 hover:bg-gray-50/50 dark:hover:bg-gray-800/20 transition-colors"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <Link
+                    href={`/student/achievements/${ach.id}`}
+                    className="flex items-center justify-between px-6 py-3.5 hover:bg-gray-50/50 dark:hover:bg-gray-800/20 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
                     <div className={cn(
                       'h-9 w-9 rounded-lg flex items-center justify-center shrink-0',
                       ach.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' :
@@ -172,21 +175,22 @@ export default function StudentDashboard() {
                       <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{ach.title}</p>
                       <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate">{ach.organization} · {formatDate(ach.achievementDate)}</p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0 ml-4">
-                    <Badge
-                      variant={ach.status === 'APPROVED' ? 'success' : ach.status === 'REJECTED' ? 'error' : 'warning'}
-                      size="sm"
-                    >
-                      {ach.status}
-                    </Badge>
-                    {ach.points > 0 && (
-                      <span className={cn(
-                        'text-sm font-semibold tabular-nums',
-                        ach.status === 'APPROVED' ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'
-                      )}>+{ach.points}</span>
-                    )}
-                  </div>
+</div>
+                    <div className="flex items-center gap-3 shrink-0 ml-4">
+                      <Badge
+                        variant={ach.status === 'APPROVED' ? 'success' : ach.status === 'REJECTED' ? 'error' : 'warning'}
+                        size="sm"
+                      >
+                        {ach.status}
+                      </Badge>
+                      {ach.points > 0 && (
+                        <span className={cn(
+                          'text-sm font-semibold tabular-nums',
+                          ach.status === 'APPROVED' ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'
+                        )}>+{ach.points}</span>
+                      )}
+                    </div>
+                  </Link>
                 </motion.div>
               ))}
             </div>

@@ -21,7 +21,7 @@ const registerSchema = z.object({
   role: z.enum(['STUDENT', 'TEACHER', 'ADMIN']).default('STUDENT'),
   registerNumber: z.string().optional(),
   departmentId: z.string().optional(),
-  year: z.enum(['FIRST', 'SECOND', 'THIRD', 'FOURTH']).optional(),
+  year: z.enum(['FIRST', 'SECOND', 'THIRD', 'FOURTH']).or(z.literal('')).optional(),
   section: z.string().optional(),
   employeeId: z.string().optional(),
   phone: z.string().optional(),
@@ -48,6 +48,33 @@ export class AuthController {
       }
 
       const hashedPassword = await bcrypt.hash(data.password, 12);
+
+      if (data.role !== 'ADMIN') {
+        if (!data.departmentId) {
+          throw new ValidationError('Department is required');
+        }
+        const dept = await prisma.department.findUnique({ where: { id: data.departmentId } });
+        if (!dept) {
+          throw new ValidationError('Invalid department selected');
+        }
+      }
+
+      if (data.role === 'STUDENT' && data.registerNumber) {
+        const dupReg = await prisma.studentProfile.findUnique({ where: { registerNumber: data.registerNumber } });
+        if (dupReg) {
+          throw new ValidationError('Register number already registered');
+        }
+      }
+
+      if (data.role !== 'STUDENT' && data.employeeId) {
+        const dupEmp =
+          data.role === 'TEACHER'
+            ? await prisma.teacherProfile.findUnique({ where: { employeeId: data.employeeId } })
+            : await prisma.adminProfile.findUnique({ where: { employeeId: data.employeeId } });
+        if (dupEmp) {
+          throw new ValidationError('Employee ID already registered');
+        }
+      }
 
       const user = await prisma.user.create({
         data: {
@@ -140,7 +167,7 @@ export class AuthController {
     res.clearCookie('token', {
       httpOnly: true,
       secure: env.nodeEnv === 'production',
-      sameSite: 'lax',
+      sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
       path: '/',
     });
 
@@ -192,7 +219,7 @@ export class AuthController {
     res.cookie('token', token, {
       httpOnly: true,
       secure: env.nodeEnv === 'production',
-      sameSite: 'lax',
+      sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     });

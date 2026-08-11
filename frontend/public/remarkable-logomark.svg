@@ -1,6 +1,6 @@
 <svg width="120" height="32" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="32" height="32" rx="8" fill="#4F8F72"/>
-  <path d="M9.6 24V8h6a4 4 0 013.2 1.6 4 4 0 01-.4 5.2 4 4 0 01-2.8 1.2h-2.4v-3.2h2.4a1.6 1.6 0 100-3.2H12.8v11.2h-3.2zM15.6 16l-3.6 4.8v-4.8" fill="white"/>
+  <path d="M9.6 24V8h6a4 4 0 013.2 1.6 4 4 0 01-.4 5.2 4 4 0 01-2.8 1.2h-2.4v-3.2h2.4a1.6 1.6 0 100-3.2H12.8v11.2h-3.2zM12.8 16h2.8L20.8 24h-3.2z" fill="white"/>
   <path d="M26.8 6l1 2 2.3.3-1.7 1.7.4 2.3-2.1-1.1-2.1 1.1.4-2.3-1.7-1.7 2.3-.3L26.8 6z" fill="#F5A623"/>
   <text x="40" y="22" font-family="Inter, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#1d1d1f" letter-spacing="-0.3">ReMarKable</text>
 </svg>

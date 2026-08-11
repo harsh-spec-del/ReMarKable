@@ -87,6 +87,8 @@ export default function AdminUsersPage() {
   };
 
   const handleDeactivate = async (id: string) => {
+    const confirmed = window.confirm('Deactivate this user? They will no longer be able to sign in.');
+    if (!confirmed) return;
     try {
       await api.deleteUser(id);
       toast.success('User deactivated');

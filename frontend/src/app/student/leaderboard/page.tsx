@@ -13,14 +13,8 @@ import { api } from '@/lib/api';
 import { formatPoints } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 
-const departments = [
+const departmentsPlaceholder = [
   { value: '', label: 'All Departments' },
-  { value: 'CSE', label: 'CSE' },
-  { value: 'ECE', label: 'ECE' },
-  { value: 'ME', label: 'ME' },
-  { value: 'EEE', label: 'EEE' },
-  { value: 'CE', label: 'CE' },
-  { value: 'IT', label: 'IT' },
 ];
 
 const years = [
@@ -45,6 +39,20 @@ export default function LeaderboardPage() {
   const [filterDept, setFilterDept] = useState('');
   const [filterYear, setFilterYear] = useState('');
   const [categoryType, setCategoryType] = useState('');
+  const [departments, setDepartments] = useState(departmentsPlaceholder);
+
+  useEffect(() => {
+    api
+      .getDepartments()
+      .then((res: any) => {
+        const list = res?.data?.departments || [];
+        setDepartments([
+          departmentsPlaceholder[0],
+          ...list.map((d: any) => ({ value: d.id, label: d.name })),
+        ]);
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchData = async () => {
     setIsLoading(true);

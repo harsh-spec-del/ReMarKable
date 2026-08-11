@@ -7,6 +7,7 @@ import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 
 import authRoutes from './routes/auth';
+import publicRoutes from './routes/public';
 import studentRoutes from './routes/students';
 import achievementRoutes from './routes/achievements';
 import teacherRoutes from './routes/teacher';
@@ -19,6 +20,8 @@ import uploadRoutes from './routes/upload';
 import adminRoutes from './routes/admin';
 
 export const app = express();
+
+app.set('trust proxy', 1);
 
 const allowedOrigins = env.corsOrigins.length > 0 ? env.corsOrigins : [env.frontendUrl];
 
@@ -57,6 +60,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api', publicRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/achievements', achievementRoutes);
 app.use('/api/teacher', teacherRoutes);

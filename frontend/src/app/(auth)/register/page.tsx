@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -9,17 +9,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useAuthStore } from '@/store/authStore';
+import { api } from '@/lib/api';
 import toast from 'react-hot-toast';
-
-const departments = [
-  { value: '', label: 'Select Department' },
-  { value: 'Computer Science & Engineering', label: 'Computer Science & Engineering' },
-  { value: 'Information Technology', label: 'Information Technology' },
-  { value: 'Electronics & Communication', label: 'Electronics & Communication' },
-  { value: 'Mechanical Engineering', label: 'Mechanical Engineering' },
-  { value: 'Electrical & Electronics', label: 'Electrical & Electronics' },
-  { value: 'Civil Engineering', label: 'Civil Engineering' },
-];
 
 const years = [
   { value: '', label: 'Select Year' },
@@ -34,16 +25,34 @@ export default function RegisterPage() {
   const register = useAuthStore((s) => s.register);
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState('');
+  const [departments, setDepartments] = useState<{ value: string; label: string }[]>([]);
   const [form, setForm] = useState({
     name: '',
     email: '',
     password: '',
+    role: 'STUDENT',
     registerNumber: '',
+    employeeId: '',
     departmentId: '',
     year: '',
     section: '',
     phone: '',
   });
+
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' ? sessionStorage.getItem('rk_register_role') : null;
+    if (saved === 'TEACHER' || saved === 'ADMIN') {
+      setForm((f) => ({ ...f, role: saved }));
+      sessionStorage.removeItem('rk_register_role');
+    }
+    api
+      .getDepartments()
+      .then((res: any) => {
+        const list = res?.data?.departments || [];
+        setDepartments(list.map((d: any) => ({ value: d.id, label: d.name })));
+      })
+      .catch(() => toast.error('Failed to load departments'));
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -67,9 +76,9 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      await register({ ...form, role: 'STUDENT' });
+      await register({ ...form, role: form.role });
       toast.success('Account created successfully!');
-      router.push('/student/dashboard');
+      router.push(form.role === 'ADMIN' ? '/admin/dashboard' : form.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard');
     } catch (error: any) {
       toast.error(error.message || 'Registration failed');
     } finally {
@@ -95,14 +104,38 @@ export default function RegisterPage() {
             <span className="text-xl font-bold text-gray-900 dark:text-gray-100">ReMarKable</span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Create your account</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Join as a student to start tracking achievements</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Choose your role to create the right account</p>
+        </div>
+
+        <div className="flex gap-2 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl mb-6">
+          {(['STUDENT', 'TEACHER', 'ADMIN'] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setForm({ ...form, role: r })}
+              className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                form.role === r
+                  ? 'bg-white dark:bg-[#27272a] text-gray-900 dark:text-gray-100 shadow-apple-sm'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+              }`}
+            >
+              {r.charAt(0) + r.slice(1).toLowerCase()}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <Input label="Full Name" name="name" value={form.name} onChange={handleChange} placeholder="John Doe" required className="col-span-2" />
-            <Input label="Register Number" name="registerNumber" value={form.registerNumber} onChange={handleChange} placeholder="CS2021001" required />
-            <Input label="Section" name="section" value={form.section} onChange={handleChange} placeholder="A" />
+            <Input label="Full Name" name="name" value={form.name} onChange={handleChange} placeholder="Your full name" required className="col-span-2" />
+            {form.role === 'STUDENT' && (
+              <>
+                <Input label="Register Number" name="registerNumber" value={form.registerNumber} onChange={handleChange} placeholder="CS2021001" required className="col-span-2" />
+                <Input label="Section" name="section" value={form.section} onChange={handleChange} placeholder="A" />
+              </>
+            )}
+            {form.role !== 'STUDENT' && (
+              <Input label="Employee ID" name="employeeId" value={form.employeeId} onChange={handleChange} placeholder="Staff ID" required className="col-span-2" />
+            )}
           </div>
 
           <Input label="Email" name="email" type="email" value={form.email} onChange={handleEmailChange} placeholder="25cs078@rmkec.ac.in" error={emailError} required />
@@ -110,24 +143,28 @@ export default function RegisterPage() {
           <Input label="Phone" name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" />
 
           <div className="grid grid-cols-2 gap-4">
-            <Select
-              label="Department"
-              name="departmentId"
-              options={departments.slice(1)}
-              value={form.departmentId}
-              onChange={handleChange}
-              placeholder="Select Department"
-              required
-            />
-            <Select
-              label="Year"
-              name="year"
-              options={years.slice(1)}
-              value={form.year}
-              onChange={handleChange}
-              placeholder="Select Year"
-              required
-            />
+            {form.role !== 'ADMIN' && (
+              <Select
+                label="Department"
+                name="departmentId"
+                options={departments}
+                value={form.departmentId}
+                onChange={handleChange}
+                placeholder="Select Department"
+                required
+              />
+            )}
+            {form.role === 'STUDENT' && (
+              <Select
+                label="Year"
+                name="year"
+                options={years.slice(1)}
+                value={form.year}
+                onChange={handleChange}
+                placeholder="Select Year"
+                required
+              />
+            )}
           </div>
 
           <Button type="submit" className="w-full" size="lg" isLoading={isLoading} rightIcon={<ChevronRight className="h-4 w-4" />}>

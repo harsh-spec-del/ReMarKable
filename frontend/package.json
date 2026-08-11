@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:firebase": "cross-env NEXT_STATIC_EXPORT=true NEXT_PUBLIC_API_URL=/api next build",
+    "build:firebase": "cross-env NEXT_STATIC_EXPORT=true NEXT_PUBLIC_API_URL=https://remarkable-api.onrender.com/api next build",
     "start": "next start",
     "lint": "eslint"
   },

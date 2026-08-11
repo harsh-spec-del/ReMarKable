@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   BarChart3, Award, Shield, ChevronRight,
-  Trophy, FileCheck, Sparkles, TrendingUp, Users, Zap
+  Trophy, FileCheck, TrendingUp, Users, Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -47,11 +47,6 @@ export default function LandingPage() {
             variants={stagger}
             className="text-center max-w-3xl mx-auto"
           >
-            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-600/20 border border-blue-100 dark:border-blue-800/50 mb-8">
-              <Sparkles className="h-4 w-4 text-blue-400 dark:text-blue-400" />
-              <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Intelligent Education Analytics</span>
-            </motion.div>
-
             <motion.h1 variants={fadeUp} className="text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-[1.1] mb-6">
               <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">ReMarKable</span>
               <br />

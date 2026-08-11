@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // Uploads are written server-side via the Admin SDK (bypasses rules).
+      // Public read lets the app show achievement files via download URLs.
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

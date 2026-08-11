@@ -15,14 +15,8 @@ import { SkeletonCard } from '@/components/ui/Skeleton';
 import { api } from '@/lib/api';
 import { StudentProfile } from '@/types';
 
-const departments = [
+const departmentsPlaceholder = [
   { value: '', label: 'All Departments' },
-  { value: '1', label: 'CSE' },
-  { value: '2', label: 'ECE' },
-  { value: '3', label: 'ME' },
-  { value: '4', label: 'EEE' },
-  { value: '5', label: 'CE' },
-  { value: '6', label: 'IT' },
 ];
 
 const years = [
@@ -43,6 +37,20 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('');
   const [filterDept, setFilterDept] = useState('');
   const [filterYear, setFilterYear] = useState('');
+  const [departments, setDepartments] = useState(departmentsPlaceholder);
+
+  useEffect(() => {
+    api
+      .getDepartments()
+      .then((res: any) => {
+        const list = res?.data?.departments || [];
+        setDepartments([
+          departmentsPlaceholder[0],
+          ...list.map((d: any) => ({ value: d.id, label: d.name })),
+        ]);
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchStudents = async () => {
     setIsLoading(true);

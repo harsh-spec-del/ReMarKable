@@ -6,6 +6,9 @@ dist/
 .next/
 out/
 
+# Firebase CLI cache
+.firebase/
+
 # Env & secrets
 .env
 .env.local

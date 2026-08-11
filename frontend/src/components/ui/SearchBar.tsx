@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store/authStore';
 
 interface SearchResult {
   students: any[];
@@ -21,6 +22,29 @@ export function SearchBar() {
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+
+  const openStudent = (id: string) => {
+    setIsOpen(false);
+    if (user?.role === 'STUDENT') {
+      router.push('/student/leaderboard');
+    } else if (user?.role === 'ADMIN') {
+      router.push('/admin/users');
+    } else {
+      router.push(`/teacher/students/${id}`);
+    }
+  };
+
+  const openAchievement = (id: string) => {
+    setIsOpen(false);
+    if (user?.role === 'STUDENT') {
+      router.push(`/student/achievements/${id}`);
+    } else if (user?.role === 'ADMIN') {
+      router.push('/admin/users');
+    } else {
+      router.push(`/teacher/verifications/${id}`);
+    }
+  };
 
   useEffect(() => {
     const handler = setTimeout(async () => {
@@ -108,7 +132,7 @@ export function SearchBar() {
                       {results.students.map((s: any) => (
                         <button
                           key={s.id}
-                          onClick={() => { router.push(`/teacher/students/${s.id}`); setIsOpen(false); }}
+                          onClick={() => openStudent(s.id)}
                           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-left"
                         >
                           <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs text-white font-medium">
@@ -128,7 +152,7 @@ export function SearchBar() {
                       {results.achievements.map((a: any) => (
                         <button
                           key={a.id}
-                          onClick={() => { router.push(`/teacher/verifications/${a.id}`); setIsOpen(false); }}
+                          onClick={() => openAchievement(a.id)}
                           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-left"
                         >
                           <div className="h-8 w-8 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
