@@ -5,6 +5,8 @@ import { parsePagination, asString } from '../utils/helpers';
 import { NotFoundError, ValidationError } from '../utils/errors';
 import { withFileUrls } from '../config/storage';
 import * as XLSX from 'xlsx';
+import { generateProfessionalReport } from '../services/pdf/reportGenerator';
+import { TeacherReportData } from '../services/pdf/reportTypes';
 
 export class TeacherController {
   private getTeacherProfileId = async (userId: string) => {
@@ -324,6 +326,83 @@ export class TeacherController {
       res.setHeader(
         'Content-Disposition',
         `attachment; filename="cgpa-template-${new Date().toISOString().slice(0, 10)}.xlsx"`
+      );
+      res.send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  downloadAssignedStudentsReport = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const teacherId = await this.getTeacherProfileId(req.user!.id);
+
+      const teacher = await prisma.teacherProfile.findUnique({
+        where: { id: teacherId },
+        include: { user: { select: { name: true, email: true } }, department: { select: { name: true, shortName: true } } },
+      });
+      if (!teacher) throw new NotFoundError('Teacher profile');
+
+      const students = await prisma.studentProfile.findMany({
+        where: { assignedTeacherId: teacherId },
+        include: {
+          user: { select: { name: true, email: true, phone: true } },
+          department: { select: { name: true, shortName: true } },
+          achievements: {
+            where: { status: 'APPROVED' },
+            include: { category: { select: { name: true, type: true } } },
+            orderBy: { achievementDate: 'desc' },
+          },
+          studentBadges: { include: { badge: { select: { name: true } } } },
+        },
+        orderBy: { registerNumber: 'asc' },
+      });
+
+      const reportData: TeacherReportData = {
+        teacherName: teacher.user.name,
+        teacherEmail: teacher.user.email,
+        departmentName: teacher.department.name,
+        departmentShortName: teacher.department.shortName,
+        students: students.map(s => ({
+          id: s.id,
+          registerNumber: s.registerNumber,
+          name: s.user.name,
+          email: s.user.email,
+          phone: s.user.phone,
+          departmentName: s.department.name,
+          departmentShortName: s.department.shortName,
+          year: s.year,
+          section: s.section,
+          cgpa: Number(s.cgpa),
+          overallPoints: s.overallPoints,
+          academicPoints: s.academicPoints,
+          sportsPoints: s.sportsPoints,
+          rank: s.rank,
+          achievements: s.achievements.map(a => ({
+            id: a.id,
+            title: a.title,
+            points: a.points,
+            categoryName: a.category.name,
+            categoryType: a.category.type,
+            status: a.status,
+            achievementDate: a.achievementDate,
+          })),
+          badges: s.studentBadges.map(sb => ({
+            id: sb.badgeId,
+            name: sb.badge.name,
+            icon: '',
+            category: '',
+          })),
+        })),
+        generatedAt: new Date(),
+      };
+
+      const buffer = await generateProfessionalReport(reportData);
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="student-performance-report-${teacher.department.shortName}-${new Date().toISOString().slice(0, 10)}.pdf"`
       );
       res.send(buffer);
     } catch (error) {

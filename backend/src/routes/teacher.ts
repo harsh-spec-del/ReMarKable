@@ -11,6 +11,7 @@ router.use(authenticate, authorize('TEACHER', 'ADMIN'));
 router.get('/pending', controller.getPendingVerifications);
 router.post('/verify/:id', controller.verify);
 router.get('/cgpa/template', controller.getCGPATemplate);
+router.get('/students/report', controller.downloadAssignedStudentsReport);
 router.post('/cgpa/upload', uploadSingle, controller.uploadCGPA);
 router.get('/cgpa/history', controller.getCGPAHistory);
 router.get('/cgpa/results/:uploadId', controller.getCGPAResults);

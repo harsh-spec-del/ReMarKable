@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Users, Search } from 'lucide-react';
+import { Users, Search, Download } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
@@ -52,6 +52,24 @@ export default function StudentsPage() {
       .catch(() => {});
   }, []);
 
+  const handleDownloadReport = async () => {
+    try {
+      const res = await api.downloadAssignedStudentsReport();
+      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `assigned-students-report-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to download report');
+    }
+  };
+
   const fetchStudents = async () => {
     setIsLoading(true);
     try {
@@ -95,6 +113,13 @@ export default function StudentsPage() {
         </div>
         <Select options={departments} value={filterDept} onChange={(e) => { setFilterDept(e.target.value); setPage(1); }} className="w-40" />
         <Select options={years} value={filterYear} onChange={(e) => { setFilterYear(e.target.value); setPage(1); }} className="w-36" />
+        <button
+          onClick={handleDownloadReport}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 transition-colors"
+        >
+          <Download className="h-4 w-4" />
+          Download Report
+        </button>
       </div>
 
       {isLoading ? (

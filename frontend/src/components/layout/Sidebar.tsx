@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
+import { api } from '@/lib/api';
 import {
   LayoutDashboard, Trophy, Award, Bell, User, BadgeCheck,
   Menu, X, ChevronLeft, FileCheck, Users, BarChart3,
-  Upload, Settings, Shield, GraduationCap, LogOut,
+  Upload, Settings, Shield, GraduationCap, LogOut, Download, Loader2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -53,6 +54,7 @@ export function Sidebar({ role }: SidebarProps) {
   const { logout } = useAuthStore();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const links = role === 'STUDENT' ? studentLinks
     : role === 'TEACHER' ? teacherLinks
@@ -63,6 +65,26 @@ export function Sidebar({ role }: SidebarProps) {
   const handleLogout = async () => {
     await logout();
     router.push('/login');
+  };
+
+  const handleDownloadReport = async () => {
+    setDownloading(true);
+    try {
+      const blob = await api.downloadAssignedStudentsReport();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `assigned-students-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to download report');
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -133,6 +155,25 @@ export function Sidebar({ role }: SidebarProps) {
               {!collapsed && <span>{link.label}</span>}
             </Link>
           ))}
+          {role === 'TEACHER' && (
+            <button
+              onClick={handleDownloadReport}
+              disabled={downloading}
+              title={collapsed ? 'Download Report' : undefined}
+              className={cn(
+                'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150',
+                downloading
+                  ? 'opacity-60 cursor-not-allowed'
+                  : 'text-gray-400 hover:text-gray-700 hover:bg-gray-50/50 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-800/30',
+                collapsed && 'justify-center'
+              )}
+            >
+              <span className="shrink-0">
+                {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4 shrink-0" />}
+              </span>
+              {!collapsed && <span>{downloading ? 'Preparing…' : 'Download Report (PDF)'}</span>}
+            </button>
+          )}
         </nav>
 
         <div className={cn('p-3 border-t border-gray-100/80 dark:border-gray-800/80 space-y-1', collapsed && 'flex flex-col items-center')}>

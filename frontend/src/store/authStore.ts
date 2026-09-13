@@ -23,11 +23,25 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email, password) => {
     const res = await api.login(email, password);
     set({ user: res.data.user, isAuthenticated: true });
+    // Fetch full user data including profiles
+    try {
+      const me = await api.getMe();
+      set({ user: me.data.user });
+    } catch {
+      // Keep the basic user from login if fetchUser fails
+    }
   },
 
   register: async (data) => {
     const res = await api.register(data);
     set({ user: res.data.user, isAuthenticated: true });
+    // Fetch full user data including profiles
+    try {
+      const me = await api.getMe();
+      set({ user: me.data.user });
+    } catch {
+      // Keep the basic user from register if fetchUser fails
+    }
   },
 
   logout: async () => {

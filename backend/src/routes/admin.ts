@@ -11,6 +11,7 @@ router.get('/users', controller.listUsers);
 router.put('/users/:id', controller.updateUser);
 router.delete('/users/:id', controller.deleteUser);
 router.put('/teachers/:id/students', controller.assignStudents);
+router.put('/teachers/:id/students/range', controller.assignStudentsByRange);
 
 router.get('/departments', controller.listDepartments);
 router.post('/departments', controller.createDepartment);

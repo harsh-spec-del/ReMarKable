@@ -133,6 +133,62 @@ export class AdminController {
     }
   };
 
+  assignStudentsByRange = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const teacherId = req.params.id as string;
+      const { startRegisterNumber, endRegisterNumber } = req.body;
+
+      if (!startRegisterNumber || !endRegisterNumber) {
+        throw new ValidationError('Both startRegisterNumber and endRegisterNumber are required');
+      }
+
+      const teacher = await prisma.user.findUnique({
+        where: { id: teacherId },
+        include: { teacherProfile: { select: { id: true } } },
+      });
+
+      if (!teacher || !teacher.teacherProfile) throw new NotFoundError('Teacher');
+      const teacherProfileId = teacher.teacherProfile.id;
+
+      const startNum = parseInt(startRegisterNumber, 10);
+      const endNum = parseInt(endRegisterNumber, 10);
+
+      if (isNaN(startNum) || isNaN(endNum) || startNum > endNum) {
+        throw new ValidationError('Invalid register number range');
+      }
+
+      const registerNumbers = [];
+      for (let i = startNum; i <= endNum; i++) {
+        registerNumbers.push(i.toString());
+      }
+
+      const students = await prisma.studentProfile.findMany({
+        where: {
+          registerNumber: { in: registerNumbers },
+        },
+        select: { id: true, registerNumber: true },
+      });
+
+      if (students.length === 0) {
+        throw new ValidationError('No students found in the specified range');
+      }
+
+      const studentIds = students.map(s => s.id);
+
+      await prisma.studentProfile.updateMany({
+        where: { id: { in: studentIds } },
+        data: { assignedTeacherId: teacherProfileId },
+      });
+
+      sendSuccess(res, {
+        assigned: students.length,
+        students: students.map(s => ({ id: s.id, registerNumber: s.registerNumber })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listDepartments = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const departments = await prisma.department.findMany({

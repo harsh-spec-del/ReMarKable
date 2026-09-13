@@ -55,6 +55,20 @@ class ApiClient {
     return response.json();
   }
 
+  private async requestBlob(endpoint: string): Promise<Blob> {
+    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Network error' }));
+      throw new Error(error.error || `HTTP ${response.status}`);
+    }
+
+    return response.blob();
+  }
+
   // Auth
   login = (email: string, password: string) =>
     this.request('/auth/login', { method: 'POST', body: { email, password } });
@@ -125,6 +139,9 @@ class ApiClient {
   getCGPAResults = (uploadId: string) =>
     this.request(`/teacher/cgpa/results/${uploadId}`);
 
+  downloadAssignedStudentsReport = () =>
+    this.requestBlob('/teacher/students/report');
+
   // Analytics
   getAnalyticsOverview = () => this.request('/analytics/overview');
 
@@ -172,6 +189,12 @@ class ApiClient {
     this.request(`/admin/teachers/${teacherId}/students`, {
       method: 'PUT',
       body: { studentIds },
+    });
+
+  assignStudentsByRange = (teacherId: string, startRegisterNumber: string, endRegisterNumber: string) =>
+    this.request(`/admin/teachers/${teacherId}/students/range`, {
+      method: 'PUT',
+      body: { startRegisterNumber, endRegisterNumber },
     });
 
   getDepartments = () => this.request('/departments');
