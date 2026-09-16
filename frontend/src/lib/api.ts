@@ -215,6 +215,9 @@ class ApiClient {
 
   updatePointConfig = (id: string, data: any) =>
     this.request(`/admin/points/${id}`, { method: 'PUT', body: data });
+
+  deletePointConfig = (id: string) =>
+    this.request(`/admin/points/${id}`, { method: 'DELETE' });
 }
 
 export const api = new ApiClient(API_BASE);

@@ -314,4 +314,19 @@ export class AdminController {
       next(error);
     }
   };
+
+  deletePointConfig = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const existing = await prisma.pointConfig.findUnique({ where: { id: id as string } });
+      if (!existing) throw new NotFoundError('Point config');
+
+      await prisma.pointConfig.delete({ where: { id: id as string } });
+
+      sendSuccess(res, { message: 'Point configuration deleted' });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

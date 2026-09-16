@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, Save, Plus } from 'lucide-react';
+import { Settings, Save, Plus, Trash2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -71,6 +71,17 @@ export default function AdminPointsPage() {
       toast.error(error.message || 'Creation failed');
     } finally {
       setIsCreating(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this point configuration?')) return;
+    try {
+      await api.deletePointConfig(id);
+      toast.success('Deleted');
+      fetchConfigs();
+    } catch (error: any) {
+      toast.error(error.message || 'Delete failed');
     }
   };
 
@@ -159,6 +170,14 @@ export default function AdminPointsPage() {
                         onClick={() => { setEditingId(cfg.id); setEditValue(cfg.points); }}
                       >
                         Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDelete(cfg.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20"
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   )}
