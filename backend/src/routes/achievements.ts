@@ -8,7 +8,7 @@ const controller = new AchievementController();
 
 router.post('/', authenticate, uploadMultiple, controller.create);
 router.get('/', authenticate, controller.list);
-router.get('/categories', authenticate, controller.getCategories);
+router.get('/categories', controller.getCategories);
 router.get('/:id', authenticate, controller.getById);
 router.put('/:id', authenticate, controller.update);
 router.delete('/:id', authenticate, controller.remove);
