@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/database';
 import { sendSuccess, sendPaginated } from '../utils/response';
 import { parsePagination, asString } from '../utils/helpers';
-import { NotFoundError, ForbiddenError } from '../utils/errors';
+import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors';
 import { saveFile, deleteFile, withFileUrls } from '../config/storage';
 import { z } from 'zod';
 
@@ -289,6 +289,64 @@ export class AchievementController {
       await prisma.achievementFile.delete({ where: { id: req.params.fileId as string } });
       await deleteFile(file.filePath);
       sendSuccess(res, { message: 'File removed' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createCategory = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, type, parentId, points } = req.body;
+
+      if (!name || !type || typeof points !== 'number') {
+        throw new ValidationError('name, type, and points are required');
+      }
+      if (!['ACADEMIC', 'SPORTS'].includes(type)) throw new ValidationError('type must be ACADEMIC or SPORTS');
+
+      const category = await prisma.achievementCategory.create({
+        data: { name, type, parentId, points },
+      });
+
+      sendSuccess(res, { category }, 201);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateCategory = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { name, type, parentId, points } = req.body;
+
+      const existing = await prisma.achievementCategory.findUnique({ where: { id: id as string } });
+      if (!existing) throw new NotFoundError('Category');
+
+      const category = await prisma.achievementCategory.update({
+        where: { id: id as string },
+        data: { name, type, parentId, points },
+      });
+
+      sendSuccess(res, { category });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const existing = await prisma.achievementCategory.findUnique({ where: { id: id as string } });
+      if (!existing) throw new NotFoundError('Category');
+
+      // Also delete corresponding point configs
+      await prisma.pointConfig.deleteMany({
+        where: { subCategory: existing.name },
+      });
+
+      await prisma.achievementCategory.delete({ where: { id: id as string } });
+
+      sendSuccess(res, { message: 'Category deleted' });
     } catch (error) {
       next(error);
     }

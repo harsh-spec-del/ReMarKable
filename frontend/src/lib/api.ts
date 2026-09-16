@@ -218,6 +218,15 @@ class ApiClient {
 
   deletePointConfig = (id: string) =>
     this.request(`/admin/points/${id}`, { method: 'DELETE' });
+
+  createAchievementCategory = (data: any) =>
+    this.request('/achievements/categories', { method: 'POST', body: data });
+
+  updateAchievementCategory = (id: string, data: any) =>
+    this.request(`/achievements/categories/${id}`, { method: 'PUT', body: data });
+
+  deleteAchievementCategory = (id: string) =>
+    this.request(`/achievements/categories/${id}`, { method: 'DELETE' });
 }
 
 export const api = new ApiClient(API_BASE);
