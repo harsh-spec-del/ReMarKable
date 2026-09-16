@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'ReMarKable — Student Performance Analytics',
+  title: 'ReMarKable',
   description: 'Intelligent performance analytics for colleges — identify, track, and celebrate student achievements.',
   keywords: ['student performance', 'analytics', 'dashboard', 'education', 'achievements'],
 };
