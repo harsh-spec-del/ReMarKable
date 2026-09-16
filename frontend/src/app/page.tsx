@@ -16,7 +16,7 @@ const stagger = {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0a0a0b]">
+    <div className="min-h-screen bg-white dark:bg-[#0a0a0b] flex flex-col">
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-[#0a0a0b]/80 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -36,8 +36,8 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section - Only this section */}
-      <section className="pt-32 pb-24 px-6">
-        <div className="max-w-6xl mx-auto">
+      <section className="flex-1 pt-32 pb-24 px-6 flex flex-col">
+        <div className="max-w-6xl mx-auto flex-1 flex flex-col justify-center">
           <motion.div
             initial="initial"
             animate="animate"
