@@ -2,10 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import {
-  BarChart3, Award, Shield, ChevronRight,
-  Trophy, FileCheck, TrendingUp, Users, Zap
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 const fadeUp = {
@@ -38,7 +35,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Section - Only this section */}
       <section className="pt-32 pb-24 px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div
@@ -55,116 +52,16 @@ export default function LandingPage() {
               Analytics
             </motion.h1>
 
-            <motion.p variants={fadeUp} className="text-lg sm:text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Identify, track, and celebrate student achievements — from academics and sports to hackathons and internships.
-              Built for colleges that value excellence.
-            </motion.p>
-
             <motion.div variants={fadeUp} className="flex items-center justify-center gap-4 flex-wrap">
               <Link href="/register">
                 <Button size="lg" className="text-base px-8">
-                  Get Started Free
+                  Get Started
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/login">
                 <Button variant="outline" size="lg" className="text-base px-8">
                   Sign In
-                </Button>
-              </Link>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-24 px-6 bg-gray-50 dark:bg-[#0a0a0b]">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={stagger}
-            className="text-center mb-16"
-          >
-            <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-              Everything you need to track performance
-            </motion.h2>
-            <motion.p variants={fadeUp} className="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
-              A comprehensive platform for students, teachers, and administrators.
-            </motion.p>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { icon: Trophy, title: 'Achievement Tracking', desc: 'Submit and verify academic and sports achievements with proof uploads.', color: 'text-blue-400 bg-blue-50 dark:bg-blue-600/20' },
-              { icon: Award, title: 'Smart Point System', desc: 'Auto-calculated points for every achievement category. Fully configurable.', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30' },
-              { icon: BarChart3, title: 'Advanced Analytics', desc: 'Beautiful charts showing top performers, trends, and departmental insights.', color: 'text-blue-500 bg-blue-50 dark:bg-blue-600/30' },
-              { icon: Shield, title: 'Verification Workflow', desc: 'Teachers review submissions, approve or reject with remarks and timestamps.', color: 'text-blue-500 bg-blue-50 dark:bg-blue-600/20' },
-              { icon: TrendingUp, title: 'CGPA Import', desc: 'Bulk import CGPA from Excel. Auto-update student records with validation reports.', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/30' },
-              { icon: Users, title: 'Role-Based Portals', desc: 'Dedicated interfaces for students, teachers, and administrators.', color: 'text-blue-400 bg-blue-50 dark:bg-blue-600/30' },
-            ].map((feature, i) => (
-              <motion.div
-                key={i}
-                variants={fadeUp}
-                className="bg-white dark:bg-[#18181b] rounded-2xl border border-gray-100 dark:border-gray-800 p-8 shadow-apple-sm hover:shadow-apple-lg transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className={`h-12 w-12 rounded-xl ${feature.color} flex items-center justify-center mb-5`}>
-                  <feature.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">{feature.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{feature.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="py-24 px-6">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={stagger}
-            className="grid grid-cols-2 md:grid-cols-4 gap-8"
-          >
-            {[
-              { value: '10+', label: 'Achievement Categories' },
-              { value: 'Auto', label: 'Point Calculation' },
-              { value: 'Real-time', label: 'Leaderboard Updates' },
-              { value: '8+', label: 'Badge Types' },
-            ].map((stat, i) => (
-              <motion.div key={i} variants={fadeUp} className="text-center">
-                <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">{stat.value}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{stat.label}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-24 px-6 bg-gray-50 dark:bg-[#0a0a0b]">
-        <div className="max-w-3xl mx-auto text-center">
-          <motion.div
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={stagger}
-          >
-            <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-              Ready to transform education analytics?
-            </motion.h2>
-            <motion.p variants={fadeUp} className="text-gray-500 dark:text-gray-400 mb-8 max-w-lg mx-auto">
-              Join leading colleges using ReMarKable to identify and celebrate their best performers.
-            </motion.p>
-            <motion.div variants={fadeUp}>
-              <Link href="/register">
-                <Button size="lg" className="text-base px-8">
-                  Get Started
-                  <ChevronRight className="h-4 w-4" />
                 </Button>
               </Link>
             </motion.div>
