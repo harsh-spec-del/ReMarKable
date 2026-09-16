@@ -75,24 +75,24 @@ export default function ProfilePage() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
       {/* Profile Header */}
       <Card className="relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600" />
+        <div className="absolute inset-0 bg-green-600" />
         <div className="relative pt-16 pb-6 px-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6">
             <Avatar src={user?.photo} name={profile.user?.name} size="xl" className="border-4 border-white dark:border-gray-900" />
             <div className="text-center sm:text-left flex-1">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{profile.user?.name}</h1>
-              <p className="text-sm text-gray-500">{profile.registerNumber} · {profile.department?.name}</p>
+              <h1 className="text-2xl font-bold text-white">{profile.user?.name}</h1>
+              <p className="text-sm text-green-100">{profile.registerNumber} · {profile.department?.name}</p>
               <div className="flex items-center gap-2 mt-2 justify-center sm:justify-start">
-                <Badge>{profile.year}</Badge>
-                {profile.section && <Badge variant="info">{profile.section}</Badge>}
-                <Badge variant={Number(profile.cgpa) >= 9 ? 'success' : 'default'}>
+                <Badge variant="success">{profile.year}</Badge>
+                {profile.section && <Badge variant="success">{profile.section}</Badge>}
+                <Badge variant="success">
                   CGPA: {Number(profile.cgpa).toFixed(2)}
                 </Badge>
               </div>
             </div>
             <div className="text-center">
-              <p className="text-3xl font-bold text-blue-400 dark:text-blue-400">{formatPoints(profile.overallPoints)}</p>
-              <p className="text-xs text-gray-400">Total Points</p>
+              <p className="text-3xl font-bold text-white">{formatPoints(profile.overallPoints)}</p>
+              <p className="text-xs text-green-200">Total Points</p>
             </div>
           </div>
         </div>
