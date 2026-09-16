@@ -19,6 +19,7 @@ router.put('/departments/:id', controller.updateDepartment);
 router.delete('/departments/:id', controller.deleteDepartment);
 
 router.get('/points', controller.getPointConfig);
+router.post('/points', controller.createPointConfig);
 router.put('/points/:id', controller.updatePointConfig);
 
 export default router;

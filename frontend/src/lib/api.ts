@@ -210,6 +210,9 @@ class ApiClient {
 
   getPointConfig = () => this.request('/admin/points');
 
+  createPointConfig = (data: any) =>
+    this.request('/admin/points', { method: 'POST', body: data });
+
   updatePointConfig = (id: string, data: any) =>
     this.request(`/admin/points/${id}`, { method: 'PUT', body: data });
 }

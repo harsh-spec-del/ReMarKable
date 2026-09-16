@@ -288,4 +288,30 @@ export class AdminController {
       next(error);
     }
   };
+
+  createPointConfig = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { category, subCategory, achievementType, points, description } = req.body;
+
+      if (!category || !subCategory || !achievementType || typeof points !== 'number') {
+        throw new ValidationError('category, subCategory, achievementType, and points are required');
+      }
+      if (points < 0) throw new ValidationError('Points must be a positive number');
+      if (!['ACADEMIC', 'SPORTS'].includes(category)) throw new ValidationError('Category must be ACADEMIC or SPORTS');
+      if (!['INTER_COLLEGE', 'INTRA_COLLEGE', 'ZONAL', 'STATE', 'NATIONAL', 'INTERNATIONAL', 'HACKATHON', 'PROJECT', 'PAPER', 'INTERNSHIP', 'OTHER'].includes(achievementType)) {
+        throw new ValidationError('Invalid achievementType');
+      }
+
+      const config = await prisma.pointConfig.create({
+        data: { category, subCategory, achievementType, points, description },
+      });
+
+      sendSuccess(res, { config }, 201);
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('Unique constraint')) {
+        return next(new ValidationError('This point configuration already exists'));
+      }
+      next(error);
+    }
+  };
 }
