@@ -86,6 +86,8 @@ async function main() {
     prisma.pointConfig.create({ data: { category: 'ACADEMIC', subCategory: 'Hackathon Winner', achievementType: 'Hackathon', points: 100, description: 'Winner of a hackathon event' } }),
     prisma.pointConfig.create({ data: { category: 'ACADEMIC', subCategory: 'Hackathon Participation', achievementType: 'Hackathon', points: 30, description: 'Participation in a hackathon' } }),
     prisma.pointConfig.create({ data: { category: 'ACADEMIC', subCategory: 'Internship', achievementType: 'Internship', points: 60, description: 'Completed internship program' } }),
+    prisma.pointConfig.create({ data: { category: 'ACADEMIC', subCategory: 'Paper Presentation', achievementType: 'Paper', points: 50, description: 'Paper presentation at conference' } }),
+    prisma.pointConfig.create({ data: { category: 'ACADEMIC', subCategory: 'Project Competition', achievementType: 'Project', points: 40, description: 'Project competition winner' } }),
     prisma.pointConfig.create({ data: { category: 'SPORTS', subCategory: 'Intra College', achievementType: 'Sports', points: 30, description: 'Intra college sports event' } }),
     prisma.pointConfig.create({ data: { category: 'SPORTS', subCategory: 'Inter College', achievementType: 'Sports', points: 60, description: 'Inter college sports event' } }),
     prisma.pointConfig.create({ data: { category: 'SPORTS', subCategory: 'Zonal', achievementType: 'Sports', points: 90, description: 'Zonal level sports event' } }),
