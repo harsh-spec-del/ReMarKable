@@ -75,25 +75,37 @@ export default function ProfilePage() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
       {/* Profile Header */}
       <Card className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-green-600" />
+        <div className="absolute inset-0 bg-[#556B2F]" />
         <div className="relative pt-16 pb-6 px-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6">
             <Avatar src={user?.photo} name={profile.user?.name} size="xl" className="border-4 border-white dark:border-gray-900" />
             <div className="text-center sm:text-left flex-1">
               <h1 className="text-2xl font-bold text-white">{profile.user?.name}</h1>
-              <p className="text-sm text-green-100">{profile.registerNumber} · {profile.department?.name}</p>
+              <p className="text-sm text-[#D4E6B1]">{profile.registerNumber} · {profile.department?.name}</p>
               <div className="flex items-center gap-2 mt-2 justify-center sm:justify-start">
-                <Badge variant="success">{profile.year}</Badge>
-                {profile.section && <Badge variant="success">{profile.section}</Badge>}
-                <Badge variant="success">
+                <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/30">{profile.year}</Badge>
+                {profile.section && <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/30">{profile.section}</Badge>}
+                <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/30">
                   CGPA: {Number(profile.cgpa).toFixed(2)}
                 </Badge>
               </div>
             </div>
             <div className="text-center">
               <p className="text-3xl font-bold text-white">{formatPoints(profile.overallPoints)}</p>
-              <p className="text-xs text-green-200">Total Points</p>
+              <p className="text-xs text-[#D4E6B1]">Total Points</p>
             </div>
+          </div>
+          {/* Report Bug Button */}
+          <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6">
+            <a
+              href="mailto:harshstuffs@gmail.com?subject=Bug Report - ReMarKable&body=Describe the issue:%0A%0A%0A---%0AUser: {profile.user?.name} ({profile.registerNumber})%0ARole: Student%0ADate: {new Date().toLocaleString()}"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-xl border border-white/20 transition-colors backdrop-blur-sm"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+              Report a Bug
+            </a>
           </div>
         </div>
       </Card>
