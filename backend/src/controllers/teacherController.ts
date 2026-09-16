@@ -99,10 +99,27 @@ export class TeacherController {
       if (status === 'APPROVED') {
         points = achievement.category.points;
 
+        // Map achievement category names to achievementType for pointConfig lookup
+        const typeMap: Record<string, string> = {
+          'Hackathon Winner': 'Hackathon',
+          'Hackathon Participation': 'Hackathon',
+          'Internship': 'Internship',
+          'Paper Presentation': 'Paper',
+          'Project Competition': 'Project',
+          'Intra College': 'Sports',
+          'Inter College': 'Sports',
+          'Zonal': 'Sports',
+          'State': 'Sports',
+          'National': 'Sports',
+          'International': 'Sports',
+        };
+        const achievementType = typeMap[achievement.category.name] || 'Other';
+
         const configPoint = await prisma.pointConfig.findFirst({
           where: {
             category: achievement.category.type,
             subCategory: achievement.category.name,
+            achievementType,
           },
         });
         if (configPoint) points = configPoint.points;
