@@ -18,7 +18,7 @@ const registerSchema = z.object({
       message: 'Only @rmkec.ac.in email addresses are allowed',
     }),
   password: z.string().min(6).max(100),
-  role: z.enum(['STUDENT', 'TEACHER', 'ADMIN']).default('STUDENT'),
+  role: z.enum(['STUDENT', 'TEACHER']).default('STUDENT'),
   registerNumber: z.string().optional(),
   departmentId: z.string().optional(),
   year: z.enum(['FIRST', 'SECOND', 'THIRD', 'FOURTH']).or(z.literal('')).optional(),
@@ -49,14 +49,12 @@ export class AuthController {
 
       const hashedPassword = await bcrypt.hash(data.password, 12);
 
-      if (data.role !== 'ADMIN') {
-        if (!data.departmentId) {
-          throw new ValidationError('Department is required');
-        }
-        const dept = await prisma.department.findUnique({ where: { id: data.departmentId } });
-        if (!dept) {
-          throw new ValidationError('Invalid department selected');
-        }
+      if (!data.departmentId) {
+        throw new ValidationError('Department is required');
+      }
+      const dept = await prisma.department.findUnique({ where: { id: data.departmentId } });
+      if (!dept) {
+        throw new ValidationError('Invalid department selected');
       }
 
       if (data.role === 'STUDENT' && data.registerNumber) {
@@ -66,11 +64,8 @@ export class AuthController {
         }
       }
 
-      if (data.role !== 'STUDENT' && data.employeeId) {
-        const dupEmp =
-          data.role === 'TEACHER'
-            ? await prisma.teacherProfile.findUnique({ where: { employeeId: data.employeeId } })
-            : await prisma.adminProfile.findUnique({ where: { employeeId: data.employeeId } });
+      if (data.role === 'TEACHER' && data.employeeId) {
+        const dupEmp = await prisma.teacherProfile.findUnique({ where: { employeeId: data.employeeId } });
         if (dupEmp) {
           throw new ValidationError('Employee ID already registered');
         }
@@ -97,13 +92,6 @@ export class AuthController {
             teacherProfile: {
               create: {
                 departmentId: data.departmentId || '',
-                employeeId: data.employeeId || '',
-              },
-            },
-          }),
-          ...(data.role === 'ADMIN' && {
-            adminProfile: {
-              create: {
                 employeeId: data.employeeId || '',
               },
             },
