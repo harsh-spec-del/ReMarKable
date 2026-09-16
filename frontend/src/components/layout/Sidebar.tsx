@@ -177,9 +177,9 @@ export function Sidebar({ role }: SidebarProps) {
         </nav>
 
         <div className={cn('p-3 border-t border-gray-100/80 dark:border-gray-800/80 space-y-1', collapsed && 'flex flex-col items-center')}>
-          {role === 'STUDENT' && (
+          {(role === 'STUDENT' || role === 'TEACHER') && (
             <a
-              href="mailto:harshstuffs@gmail.com?subject=Bug Report - ReMarKable&body=Describe the issue:%0A%0A%0A---%0AUser: %{USER_NAME}%0ARole: Student%0ADate: %{DATE}"
+              href={`mailto:harshstuffs@gmail.com?subject=Bug Report - ReMarKable&body=Describe the issue:%0A%0A%0A---%0AUser: %{USER_NAME}%0ARole: ${role}%0ADate: %{DATE}`}
               target="_blank"
               rel="noopener noreferrer"
               title={collapsed ? 'Report a Bug' : undefined}
