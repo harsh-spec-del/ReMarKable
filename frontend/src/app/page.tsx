@@ -70,13 +70,13 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 px-6 border-t border-gray-100 dark:border-gray-800">
+      <footer className="py-4 px-6 border-t border-gray-100 dark:border-gray-800">
         <div className="max-w-6xl mx-auto flex items-center justify-between text-sm text-gray-400">
-          <p>© 2026 ReMarKable. All rights reserved.</p>
+          <p>© 2026 ReMarKable. Rights reserved by <a href="https://eaedhen-tech.web.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-white dark:hover:text-gray-200">eaedhen-tech.web.app</a></p>
           <div className="flex items-center gap-6">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Contact</span>
+            <a href="https://eaedhen-tech.web.app/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-white dark:hover:text-gray-200">Privacy</a>
+            <a href="https://eaedhen-tech.web.app/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-white dark:hover:text-gray-200">Terms</a>
+            <a href="https://eaedhen.netlify.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-white dark:hover:text-gray-200">Contact</a>
           </div>
         </div>
       </footer>
