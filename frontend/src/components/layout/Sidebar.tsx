@@ -9,7 +9,7 @@ import { api } from '@/lib/api';
 import {
   LayoutDashboard, Trophy, Award, Bell, User, BadgeCheck,
   Menu, X, ChevronLeft, FileCheck, Users, BarChart3,
-  Upload, Settings, Shield, GraduationCap, LogOut, Download, Loader2,
+  Upload, Settings, Shield, GraduationCap, LogOut, Download, Loader2, Mail,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -177,6 +177,24 @@ export function Sidebar({ role }: SidebarProps) {
         </nav>
 
         <div className={cn('p-3 border-t border-gray-100/80 dark:border-gray-800/80 space-y-1', collapsed && 'flex flex-col items-center')}>
+          {role === 'STUDENT' && (
+            <a
+              href="mailto:harshstuffs@gmail.com?subject=Bug Report - ReMarKable&body=Describe the issue:%0A%0A%0A---%0AUser: %{USER_NAME}%0ARole: Student%0ADate: %{DATE}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={collapsed ? 'Report a Bug' : undefined}
+              className={cn(
+                'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150',
+                'text-gray-400 hover:text-gray-700 hover:bg-gray-50/50 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-800/30',
+                collapsed && 'justify-center'
+              )}
+            >
+              <span className="shrink-0">
+                <Mail className="h-4 w-4 shrink-0" />
+              </span>
+              {!collapsed && <span>Report a Bug</span>}
+            </a>
+          )}
           <Link
             href={`/${role.toLowerCase()}/profile`}
             className={cn(
