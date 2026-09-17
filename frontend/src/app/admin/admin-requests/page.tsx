@@ -154,13 +154,13 @@ export default function AdminRequestsPage() {
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center sm:items-center gap-3 sm:ml-4">
-                    <Badge variant={statusColors[req.status] as any} size="lg">
+                    <Badge variant={statusColors[req.status] as any} size="md">
                       {req.status}
                     </Badge>
                     <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">
                       Requested: {formatDate(req.requestedAt)}
                     </span>
-                    {req.status === 'PENDING' && (
+{req.status === 'PENDING' && (
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => handleApprove(req.id)} leftIcon={<CheckCircle className="h-3.5 w-3.5" />}>
                           Approve
@@ -169,7 +169,7 @@ export default function AdminRequestsPage() {
                           <XCircle className="h-3.5 w-3.5" />
                         </Button>
                       </div>
-                    }}
+                    )}
                     {req.status === 'REJECTED' && req.rejectionReason && (
                       <span className="text-xs text-red-500 dark:text-red-400 max-w-xs truncate" title={req.rejectionReason}>
                         Reason: {req.rejectionReason}
