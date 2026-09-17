@@ -227,6 +227,18 @@ class ApiClient {
 
   deleteAchievementCategory = (id: string) =>
     this.request(`/achievements/categories/${id}`, { method: 'DELETE' });
+
+  requestAdmin = (data: any) =>
+    this.request('/auth/admin-request', { method: 'POST', body: data });
+
+  getAdminRequests = (params?: string) =>
+    this.request(`/admin/admin-requests${params ? `?${params}` : ''}`);
+
+  approveAdminRequest = (id: string) =>
+    this.request(`/admin/admin-requests/${id}/approve`, { method: 'PUT' });
+
+  rejectAdminRequest = (id: string, reason?: string) =>
+    this.request(`/admin/admin-requests/${id}/reject`, { method: 'PUT', body: { reason } });
 }
 
 export const api = new ApiClient(API_BASE);

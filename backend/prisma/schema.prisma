@@ -283,3 +283,19 @@ model Notification {
   @@index([userId, isRead])
   @@map("notifications")
 }
+
+model AdminRequest {
+  id          String    @id @default(cuid())
+  name        String    @db.VarChar(200)
+  email       String    @unique @db.VarChar(255)
+  password    String    @db.VarChar(255)
+  employeeId  String    @unique @db.VarChar(50) @map("employee_id")
+  phone       String?   @db.VarChar(20)
+  status      String    @default("PENDING")
+  requestedAt DateTime  @default(now()) @map("requested_at")
+  reviewedAt  DateTime? @map("reviewed_at")
+  reviewedBy  String?   @map("reviewed_by")
+  rejectionReason String? @db.Text @map("rejection_reason")
+
+  @@map("admin_requests")
+}

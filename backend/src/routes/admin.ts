@@ -23,4 +23,9 @@ router.post('/points', controller.createPointConfig);
 router.put('/points/:id', controller.updatePointConfig);
 router.delete('/points/:id', controller.deletePointConfig);
 
+router.post('/admins', controller.createAdmin);
+router.get('/admin-requests', controller.getAdminRequests);
+router.put('/admin-requests/:id/approve', controller.approveAdminRequest);
+router.put('/admin-requests/:id/reject', controller.rejectAdminRequest);
+
 export default router;

@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import bcrypt from 'bcryptjs';
 import { prisma } from '../config/database';
 import { sendSuccess, sendPaginated } from '../utils/response';
 import { parsePagination, asString } from '../utils/helpers';
@@ -325,6 +326,162 @@ export class AdminController {
       await prisma.pointConfig.delete({ where: { id: id as string } });
 
       sendSuccess(res, { message: 'Point configuration deleted' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createAdmin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, email, password, employeeId, phone } = req.body;
+
+      if (!name || !email || !password || !employeeId) {
+        throw new ValidationError('name, email, password, and employeeId are required');
+      }
+
+      if (!/@rmkec\.ac\.in$/i.test(email)) {
+        throw new ValidationError('Only @rmkec.ac.in email addresses are allowed');
+      }
+
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (existing) {
+        throw new ValidationError('Email already registered');
+      }
+
+      const existingAdmin = await prisma.adminProfile.findUnique({ where: { employeeId } });
+      if (existingAdmin) {
+        throw new ValidationError('Employee ID already registered');
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 12);
+
+      const user = await prisma.user.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          role: 'ADMIN',
+          phone,
+          adminProfile: { create: { employeeId } },
+        },
+        select: { id: true, name: true, email: true, role: true, adminProfile: true },
+      });
+
+      sendSuccess(res, { user }, 201);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getAdminRequests = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { page, limit, skip } = parsePagination(req.query);
+      const status = (req.query.status as string) || 'PENDING';
+
+      const [requests, total] = await Promise.all([
+        prisma.adminRequest.findMany({
+          where: { status },
+          orderBy: { requestedAt: 'desc' },
+          skip,
+          take: limit,
+        }),
+        prisma.adminRequest.count({ where: { status } }),
+      ]);
+
+      sendSuccess(res, { requests, total, page, limit, totalPages: Math.ceil(total / limit) });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  approveAdminRequest = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const request = await prisma.adminRequest.findUnique({ where: { id: id as string } });
+      if (!request) throw new NotFoundError('Admin request');
+
+      if (request.status !== 'PENDING') {
+        throw new ValidationError('Request already processed');
+      }
+
+      const existingUser = await prisma.user.findUnique({ where: { email: request.email } });
+      if (existingUser) {
+        throw new ValidationError('User with this email already exists');
+      }
+
+      const hashedPassword = request.password;
+
+      const user = await prisma.user.create({
+        data: {
+          name: request.name,
+          email: request.email,
+          password: hashedPassword,
+          role: 'ADMIN',
+          phone: request.phone,
+          adminProfile: { create: { employeeId: request.employeeId } },
+        },
+        select: { id: true, name: true, email: true, role: true, adminProfile: true },
+      });
+
+      await prisma.adminRequest.update({
+        where: { id: id as string },
+        data: {
+          status: 'APPROVED',
+          reviewedAt: new Date(),
+          reviewedBy: (req.user as any).id,
+        },
+      });
+
+      await prisma.notification.create({
+        data: {
+          userId: user.id,
+          title: 'Admin Access Approved',
+          message: 'Your admin access request has been approved. You can now log in.',
+          type: 'ACHIEVEMENT_APPROVED',
+          link: '/login',
+        },
+      });
+
+      sendSuccess(res, { user, message: 'Admin request approved' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  rejectAdminRequest = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { reason } = req.body;
+
+      const request = await prisma.adminRequest.findUnique({ where: { id: id as string } });
+      if (!request) throw new NotFoundError('Admin request');
+
+      if (request.status !== 'PENDING') {
+        throw new ValidationError('Request already processed');
+      }
+
+      await prisma.adminRequest.update({
+        where: { id: id as string },
+        data: {
+          status: 'REJECTED',
+          reviewedAt: new Date(),
+          reviewedBy: (req.user as any).id,
+          rejectionReason: reason || 'Not approved by admin head',
+        },
+      });
+
+      await prisma.notification.create({
+        data: {
+          userId: req.user!.id,
+          title: 'Admin Request Rejected',
+          message: `Admin request for ${request.email} was rejected. Reason: ${reason || 'Not approved by admin head'}`,
+          type: 'ACHIEVEMENT_REJECTED',
+          link: '/admin/admin-requests',
+        },
+      });
+
+      sendSuccess(res, { message: 'Admin request rejected' });
     } catch (error) {
       next(error);
     }

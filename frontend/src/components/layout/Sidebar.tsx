@@ -44,6 +44,7 @@ const teacherLinks: SidebarItem[] = [
 const adminLinks: SidebarItem[] = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
   { label: 'Users', href: '/admin/users', icon: <Shield className="h-5 w-5" /> },
+  { label: 'Admin Requests', href: '/admin/admin-requests', icon: <Shield className="h-5 w-5" /> },
   { label: 'Departments', href: '/admin/departments', icon: <GraduationCap className="h-5 w-5" /> },
   { label: 'Points Config', href: '/admin/points', icon: <Settings className="h-5 w-5" /> },
 ];

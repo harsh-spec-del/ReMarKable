@@ -212,4 +212,77 @@ export class AuthController {
       path: '/',
     });
   }
+
+  requestAdmin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, email, password, employeeId, phone, departmentId } = req.body;
+
+      if (!name || !email || !password || !employeeId || !departmentId) {
+        throw new ValidationError('name, email, password, employeeId, and departmentId are required');
+      }
+
+      if (!/@rmkec\.ac\.in$/i.test(email)) {
+        throw new ValidationError('Only @rmkec.ac.in email addresses are allowed');
+      }
+
+      const existingUser = await prisma.user.findUnique({ where: { email } });
+      if (existingUser) {
+        throw new ValidationError('Email already registered');
+      }
+
+      const existingRequest = await prisma.adminRequest.findUnique({ where: { email } });
+      if (existingRequest) {
+        if (existingRequest.status === 'PENDING') {
+          throw new ValidationError('Admin request already pending approval');
+        }
+        if (existingRequest.status === 'APPROVED') {
+          throw new ValidationError('Admin account already approved');
+        }
+      }
+
+      const existingEmp = await prisma.adminRequest.findUnique({ where: { employeeId } });
+      if (existingEmp) {
+        throw new ValidationError('Employee ID already has a pending/approved request');
+      }
+
+      const dept = await prisma.department.findUnique({ where: { id: departmentId } });
+      if (!dept) throw new ValidationError('Invalid department');
+
+      const hashedPassword = await bcrypt.hash(password, 12);
+
+      const adminRequest = await prisma.adminRequest.create({
+        data: {
+          name,
+          email,
+          password,
+          employeeId,
+          phone,
+        },
+      });
+
+      const mainAdmins = await prisma.user.findMany({
+        where: { role: 'ADMIN' },
+        select: { id: true },
+      });
+
+      for (const admin of mainAdmins) {
+        await prisma.notification.create({
+          data: {
+            userId: admin.id,
+            title: 'New Admin Request',
+            message: `${name} (${email}) requested admin access. Employee ID: ${employeeId}`,
+            type: 'TEACHER_REMARKS',
+            link: '/admin/admin-requests',
+          },
+        });
+      }
+
+      sendSuccess(res, {
+        message: 'Admin request submitted. Wait for admin head approval.',
+        requestId: adminRequest.id,
+      }, 201);
+    } catch (error) {
+      next(error);
+    }
+  };
 }
