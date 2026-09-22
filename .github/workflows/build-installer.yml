@@ -1,0 +1,47 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build:firebase
+
+      - name: Create application shortcut
+        shell: pwsh
+        run: |
+          @"
+          [InternetShortcut]
+          URL=https://remarkable-4-rmk.web.app/
+          IconFile=https://remarkable-4-rmk.web.app/favicon.ico
+          "@ | Set-Content -Path "installer/ReMarKable.url" -Encoding ASCII
+
+      - name: Build installer
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
+        with:
+          path: installer/ReMarKable.iss
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReMarKable-Windows-Installer
+          path: installer/output/ReMarKable-Setup.exe
+          if-no-files-found: error
