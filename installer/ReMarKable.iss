@@ -5,7 +5,7 @@
 #define MyAppExeName "ReMarKable.url"
 
 [Setup]
-AppId={{7F2E4C0B-7E0C-4F1C-A8C5-REMARKABLE001}
+AppId={{7F2E4C0B-7E0C-4F1C-A8C5-9A4E0B2D1F63}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
