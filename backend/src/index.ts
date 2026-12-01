@@ -1,9 +1,9 @@
 import { app } from './app';
 import { env } from './config/env';
-import { ensureDefaultDepartments } from './config/bootstrap';
+import { ensureDefaults } from './config/bootstrap';
 
-ensureDefaultDepartments().catch((error) => {
-  console.error('Failed to ensure default departments:', error);
+ensureDefaults().catch((error) => {
+  console.error('Failed to seed defaults:', error);
 });
 
 if (!process.env.FUNCTION_TARGET) {
