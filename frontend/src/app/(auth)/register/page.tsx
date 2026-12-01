@@ -50,6 +50,9 @@ export default function RegisterPage() {
       .then((res: any) => {
         const list = res?.data?.departments || [];
         setDepartments(list.map((d: any) => ({ value: d.id, label: d.name })));
+        if (list.length === 0) {
+          toast.error('No departments configured yet. Please contact the administrator.');
+        }
       })
       .catch(() => toast.error('Failed to load departments'));
   }, []);
