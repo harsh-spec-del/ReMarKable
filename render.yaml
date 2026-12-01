@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: remarkable-api
+    runtime: python
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt && bash build.sh"
+    startCommand: "gunicorn core.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        value: https://re-mar-kable.vercel.app

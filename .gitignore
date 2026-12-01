@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+staticfiles/
+
+# Builds
+dist/
+.next/
+out/
+build/
+
+# Firebase CLI cache
+.firebase/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+
+# Uploads & logs
+uploads/
+*.log
+npm-debug.log*
+
+# Local scratch
+out.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

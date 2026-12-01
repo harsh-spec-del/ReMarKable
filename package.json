@@ -1,0 +1,23 @@
+{
+  "name": "student-performance-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "backend:dev": "cd backend && npm run dev",
+    "backend:build": "cd backend && npm run build",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "dev": "concurrently \"npm run backend:dev\" \"npm run frontend:dev\"",
+    "db:migrate": "cd backend && npx prisma migrate dev",
+    "db:seed": "cd backend && npx prisma db seed",
+    "db:studio": "cd backend && npx prisma studio",
+    "firebase:use": "firebase use --add",
+    "deploy:frontend": "npm --prefix frontend run build:firebase && firebase deploy --only hosting",
+    "deploy:backend": "firebase deploy --only functions",
+    "deploy": "npm --prefix frontend run build:firebase && firebase deploy"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
