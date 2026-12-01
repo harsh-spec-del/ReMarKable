@@ -27,14 +27,14 @@ export default function StudentDashboard() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [profileRes, statsRes, achRes] = await Promise.all([
+        const [profileRes, statsRes, achRes] = await Promise.allSettled([
           api.getStudent(user!.id),
           api.getAnalyticsOverview(),
           api.getAchievements('limit=5'),
         ]);
-        setProfile(profileRes.data.student);
-        setStats(statsRes.data);
-        setAchievements(achRes.data || []);
+        if (profileRes.status === 'fulfilled') setProfile(profileRes.value.data.student);
+        if (statsRes.status === 'fulfilled') setStats(statsRes.value.data);
+        if (achRes.status === 'fulfilled') setAchievements(achRes.value.data || []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -57,7 +57,17 @@ export default function StudentDashboard() {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <Card>
+        <EmptyState
+          icon={<Trophy className="h-8 w-8" />}
+          title="Unable to load your profile"
+          description="Please refresh the page or sign in again."
+        />
+      </Card>
+    );
+  }
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">

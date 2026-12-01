@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { api } from '@/lib/api';
+import { api, setAuthToken } from '@/lib/api';
 import type { User } from '@/types';
 
 interface AuthState {
@@ -22,6 +22,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: async (email, password) => {
     const res = await api.login(email, password);
+    setAuthToken(res.data.token);
+    if (typeof window !== 'undefined') window.localStorage.setItem('token', res.data.token);
     set({ user: res.data.user, isAuthenticated: true });
     // Fetch full user data including profiles
     try {
@@ -34,6 +36,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   register: async (data) => {
     const res = await api.register(data);
+    setAuthToken(res.data.token);
+    if (typeof window !== 'undefined') window.localStorage.setItem('token', res.data.token);
     set({ user: res.data.user, isAuthenticated: true });
     // Fetch full user data including profiles
     try {
@@ -46,6 +50,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: async () => {
     await api.logout();
+    setAuthToken(null);
+    if (typeof window !== 'undefined') window.localStorage.removeItem('token');
     set({ user: null, isAuthenticated: false });
   },
 
@@ -54,6 +60,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       const res = await api.getMe();
       set({ user: res.data.user, isAuthenticated: true, isLoading: false });
     } catch {
+      setAuthToken(null);
+      if (typeof window !== 'undefined') window.localStorage.removeItem('token');
       set({ user: null, isAuthenticated: false, isLoading: false });
     }
   },

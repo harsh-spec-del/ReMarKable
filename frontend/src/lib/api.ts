@@ -1,5 +1,12 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api';
 
+let authToken: string | null =
+  typeof window !== 'undefined' ? window.localStorage.getItem('token') : null;
+
+export function setAuthToken(token: string | null) {
+  authToken = token;
+}
+
 interface RequestOptions {
   method?: string;
   body?: any;
@@ -21,6 +28,7 @@ class ApiClient {
       method,
       headers: {
         'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
         ...headers,
       },
       credentials: 'include' as RequestCredentials,
@@ -45,6 +53,7 @@ class ApiClient {
       method: 'POST',
       body: formData,
       credentials: 'include',
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
     });
 
     if (!response.ok) {
@@ -59,6 +68,7 @@ class ApiClient {
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
       method: 'GET',
       credentials: 'include',
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
     });
 
     if (!response.ok) {
